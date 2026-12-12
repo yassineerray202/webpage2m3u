@@ -13,5 +13,10 @@
     "name": "Fajer 1 HD2",
     "group": "ALFAJER",
     "page_url": "https://tv.alfajertv.com/webos/?channel=fajer1-hd2"
+  },
+  {
+    "name": "BN 1",
+    "group": "beIN SPORTS",
+    "page_url": "https://ntv.st/channel/titan/VIP-beIN-SPORTS-1-FHD-KSA?code=us"
   }
 ]
