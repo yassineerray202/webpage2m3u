@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webpage2m3u — Web page stream → M3U link for IPTV</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1020; --card:#151b33; --text:#f2f4ff; --muted:#a7b0d6; --accent:#4f7cff; --accent2:#22c55e; --border:#2a3358; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(1000px 500px at 50% -10%, #1d2a5e, var(--bg)); color:var(--text); min-height:100vh; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 2rem; margin: 0 0 8px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 24px; line-height: 1.5; }
+  .card { background: var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; margin-bottom:16px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  label:first-child { margin-top:0; }
+  .hint { color:var(--muted); font-size:.88rem; font-weight:400; }
+  input[type="text"], input[type="url"], input[type="password"] { width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); background:#0d1330; color:var(--text); font-size:1rem; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .row{grid-template-columns:1fr;} }
+  button { cursor:pointer; border:0; border-radius:10px; padding:13px 18px; font-size:1rem; font-weight:700; }
+  .primary { background:var(--accent); color:white; width:100%; margin-top:18px; }
+  .primary:disabled { opacity:.55; cursor:wait; }
+  .secondary { background:#232c52; color:var(--text); }
+  .buttons { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  #status { white-space:pre-wrap; line-height:1.5; color:var(--muted); margin-top:14px; }
+  #status.error { color:#fca5a5; }
+  #status.ok { color:#86efac; }
+  .result { display:none; border-color:var(--accent2); }
+  .result.show { display:block; }
+  .m3u-link { word-break:break-all; background:#0d1330; border:1px solid var(--border); border-radius:10px; padding:12px; font-family:ui-monospace, monospace; font-size:.92rem; }
+  pre { background:#0d1330; border:1px solid var(--border); border-radius:10px; padding:12px; overflow:auto; font-size:.85rem; }
+  a { color:#93b4ff; }
+  ol { color:var(--muted); line-height:1.6; padding-left:20px; }
+  .check { display:flex; gap:8px; align-items:center; font-weight:400; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>webpage<span>2</span>m3u</h1>
+  <p class="sub">Paste the link of a web page that has a live stream. Get an <strong>M3U link</strong> hosted on GitHub, and watch it in any IPTV player (TiviMate, IPTV Smarters, VLC, Kodi…).</p>
+
+  <section class="card">
+    <label for="pageUrl">1. Web page link with the live stream</label>
+    <input id="pageUrl" type="url" placeholder="https://example.com/live  —  or a direct https://…/stream.m3u8" autocomplete="off">
+
+    <div class="row">
+      <div>
+        <label for="channelName">2. Channel name</label>
+        <input id="channelName" type="text" placeholder="My Channel">
+      </div>
+      <div>
+        <label for="group">Group <span class="hint">(optional)</span></label>
+        <input id="group" type="text" placeholder="Live">
+      </div>
+    </div>
+
+    <label>3. Your GitHub repo</label>
+    <div class="row">
+      <input id="owner" type="text" placeholder="GitHub username" autocomplete="username">
+      <input id="repo" type="text" placeholder="Repository" value="webpage2m3u">
+    </div>
+
+    <label for="token">GitHub token <span class="hint">— needed so this page can save to your repo via the GitHub API</span></label>
+    <input id="token" type="password" placeholder="github_pat_…" autocomplete="off">
+    <p class="hint">
+      Create a <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a>
+      for <em>only</em> the <code>webpage2m3u</code> repository, with permission <strong>Contents: Read and write</strong>.
+      The token is sent only to <code>api.github.com</code> from your browser — never to any other server.
+    </p>
+    <label class="check"><input id="remember" type="checkbox"> Remember token on this device</label>
+
+    <button id="saveBtn" class="primary">Save to GitHub &amp; get my M3U link</button>
+    <div class="buttons">
+      <button id="quickBtn" class="secondary" type="button">Quick test in browser (no GitHub)</button>
+    </div>
+    <div id="status" role="status"></div>
+  </section>
+
+  <section id="result" class="card result">
+    <label>Your M3U link — paste this into your IPTV player</label>
+    <div id="m3uLink" class="m3u-link"></div>
+    <div class="buttons">
+      <button id="copyBtn" class="secondary" type="button">Copy M3U link</button>
+      <button id="downloadBtn" class="secondary" type="button">Download playlist.m3u</button>
+    </div>
+    <label>Playlist preview</label>
+    <pre id="preview"></pre>
+  </section>
+
+  <section class="card">
+    <label>How it works</label>
+    <ol>
+      <li>This page saves your channel into <code>channels.json</code> in your GitHub repo, using the GitHub API.</li>
+      <li>A GitHub Action in the repo opens the web page, finds the public stream (<code>.m3u8</code>), and writes <code>playlist.m3u</code>.</li>
+      <li>Your IPTV player loads the playlist from the raw GitHub link above. The Action re-checks every 6 hours, so the link stays fresh.</li>
+    </ol>
+    <p class="hint">Only use streams you own, have permission to use, or that are offered publicly for free. This tool does not bypass DRM, paywalls, logins, or geo-blocking.</p>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const branch = "main";
+let lastPlaylist = "";
+
+function setStatus(text, kind = "") {
+  const el = $("status");
+  el.textContent = text;
+  el.className = kind;
+}
+function isDirectStream(url) {
+  try { return /\.(m3u8|mpd|mp4)$/i.test(new URL(url).pathname); } catch { return false; }
+}
+function extractStreams(text, baseUrl) {
+  const clean = s => s.replace(/\\\//g, "/").replace(/\\u0026/g, "&").replace(/[).,;\]]+$/, "");
+  const found = [];
+  const abs = /https?:\/\/[^\s"'<>\\]+?\.(?:m3u8|mpd|mp4)(?:\?[^\s"'<>\\]*)?/gi;
+  const rel = /(?<=["'=(])((?:\/|\.\/|\.\.\/)[^\s"'<>\\]+?\.(?:m3u8|mpd|mp4)(?:\?[^\s"'<>\\]*)?)/gi;
+  for (const m of text.replace(/\\\//g, "/").matchAll(abs)) found.push(clean(m[0]));
+  for (const m of text.matchAll(rel)) found.push(new URL(clean(m[1]), baseUrl).href);
+  const rank = u => u.includes(".m3u8") ? 0 : u.includes(".mpd") ? 1 : 2;
+  return [...new Set(found)].sort((a, b) => rank(a) - rank(b));
+}
+function buildPlaylist(name, streamUrl, group) {
+  const attrs = group ? ` group-title="${group.replace(/"/g, "")}"` : "";
+  return `#EXTM3U\n#EXTINF:-1${attrs},${name}\n${streamUrl}\n`;
+}
+function showResult(link, playlist) {
+  $("m3uLink").textContent = link;
+  $("preview").textContent = playlist;
+  lastPlaylist = playlist;
+  $("result").classList.add("show");
+  $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function inputs() {
+  return {
+    pageUrl: $("pageUrl").value.trim(),
+    name: $("channelName").value.trim() || "My Channel",
+    group: $("group").value.trim(),
+    owner: $("owner").value.trim(),
+    repo: $("repo").value.trim() || "webpage2m3u",
+    token: $("token").value.trim(),
+  };
+}
+function b64encodeUtf8(s) { return btoa(String.fromCharCode(...new TextEncoder().encode(s))); }
+function b64decodeUtf8(s) { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0))); }
+
+async function github(path, token, options = {}) {
+  const res = await fetch(`https://api.github.com${path}`, {
+    ...options,
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": `Bearer ${token}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(options.headers || {}),
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`GitHub API ${res.status}: ${data.message || res.statusText}`);
+  return data;
+}
+
+async function saveToGithub() {
+  const { pageUrl, name, group, owner, repo, token } = inputs();
+  if (!pageUrl) return setStatus("Paste the web page link first.", "error");
+  if (!owner || !repo) return setStatus("Enter your GitHub username and repository.", "error");
+  if (!token) return setStatus("Paste your GitHub token — the page needs it to save via the GitHub API. See the note under the token box.", "error");
+
+  localStorage.setItem("w2m_owner", owner);
+  localStorage.setItem("w2m_repo", repo);
+  if ($("remember").checked) localStorage.setItem("w2m_token", token); else localStorage.removeItem("w2m_token");
+
+  $("saveBtn").disabled = true;
+  try {
+    setStatus("Reading channels.json from GitHub…");
+    let channels = [], sha = null;
+    try {
+      const file = await github(`/repos/${owner}/${repo}/contents/channels.json?ref=${branch}`, token);
+      sha = file.sha;
+      channels = JSON.parse(b64decodeUtf8(file.content));
+      if (!Array.isArray(channels)) channels = [];
+    } catch (e) {
+      if (!String(e.message).includes("404")) throw e;
+    }
+
+    const channel = isDirectStream(pageUrl)
+      ? { name, stream_url: pageUrl, ...(group ? { group } : {}) }
+      : { name, page_url: pageUrl, ...(group ? { group } : {}) };
+    const i = channels.findIndex(c => c.name === name);
+    if (i >= 0) channels[i] = channel; else channels.push(channel);
+
+    setStatus("Saving your channel to GitHub…");
+    await github(`/repos/${owner}/${repo}/contents/channels.json`, token, {
+      method: "PUT",
+      body: JSON.stringify({
+        message: `Add channel: ${name}`,
+        content: b64encodeUtf8(JSON.stringify(channels, null, 2) + "\n"),
+        branch,
+        ...(sha ? { sha } : {}),
+      }),
+    });
+
+    const rawLink = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/playlist.m3u`;
+    setStatus("Saved. GitHub is now extracting the stream and building playlist.m3u — this can take about a minute…");
+
+    for (let attempt = 0; attempt < 24; attempt++) {
+      await new Promise(r => setTimeout(r, 5000));
+      try {
+        const res = await fetch(`${rawLink}?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const playlist = await res.text();
+          if (playlist.includes(name)) {
+            showResult(rawLink, playlist);
+            setStatus("Done! Paste the M3U link below into your IPTV player.", "ok");
+            return;
+          }
+        }
+      } catch { /* keep polling */ }
+      setStatus(`Still building… (${(attempt + 1) * 5}s)`);
+    }
+    showResult(rawLink, lastPlaylist || "(playlist not updated yet)");
+    setStatus(`The channel was saved, but the playlist did not update within 2 minutes. The stream may not be publicly extractable, or the Action may still be running — check https://github.com/${owner}/${repo}/actions and try the M3U link again in a few minutes.`, "error");
+  } catch (e) {
+    setStatus(String(e.message || e) + "\nCheck: repo exists and is public, token is for this repo with Contents: Read and write.", "error");
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+}
+
+async function quickTest() {
+  const { pageUrl, name, group } = inputs();
+  if (!pageUrl) return setStatus("Paste the web page link first.", "error");
+  try {
+    let stream = pageUrl;
+    if (!isDirectStream(pageUrl)) {
+      setStatus("Fetching the page in your browser…");
+      const res = await fetch(pageUrl);
+      const streams = extractStreams(await res.text(), pageUrl);
+      if (!streams.length) throw new Error("No public .m3u8/.mpd/.mp4 stream found on that page.");
+      stream = streams[0];
+    }
+    const playlist = buildPlaylist(name, stream, group);
+    const blobUrl = URL.createObjectURL(new Blob([playlist], { type: "audio/x-mpegurl" }));
+    showResult(blobUrl, playlist);
+    setStatus("Quick test worked — but that link is only a temporary file in your browser. Use “Save to GitHub” to get the permanent GitHub M3U link for your IPTV player.", "ok");
+  } catch (e) {
+    setStatus("Browser test failed: " + (e.message || e) + "\nMany sites block browsers from reading their pages (CORS). The GitHub mode above does not have this problem, because the GitHub Action fetches the page.", "error");
+  }
+}
+
+$("saveBtn").addEventListener("click", saveToGithub);
+$("quickBtn").addEventListener("click", quickTest);
+$("copyBtn").addEventListener("click", async () => {
+  await navigator.clipboard.writeText($("m3uLink").textContent);
+  setStatus("M3U link copied.", "ok");
+});
+$("downloadBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lastPlaylist], { type: "audio/x-mpegurl" }));
+  a.download = "playlist.m3u";
+  a.click();
+});
+
+// Restore saved settings; prefill this repo's owner when hosted on GitHub Pages.
+$("owner").value = localStorage.getItem("w2m_owner") || (location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "");
+$("repo").value = localStorage.getItem("w2m_repo") || "webpage2m3u";
+const savedToken = localStorage.getItem("w2m_token");
+if (savedToken) { $("token").value = savedToken; $("remember").checked = true; }
+</script>
+</body>
+</html>
