@@ -8,5 +8,10 @@
     "name": "Al Mashhad",
     "group": "News",
     "page_url": "https://www.almashhad.com/live/"
+  },
+  {
+    "name": "Fajer 1 HD2",
+    "group": "ALFAJER",
+    "page_url": "https://tv.alfajertv.com/webos/?channel=fajer1-hd2"
   }
 ]
