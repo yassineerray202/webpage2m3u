@@ -116,6 +116,7 @@ def browser_extract(url: str, user_agent: str, referer: str | None,
         ) from exc
 
     observed: list[str] = []
+    manifest_urls: list[str] = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         context = browser.new_context(
@@ -132,7 +133,7 @@ def browser_extract(url: str, user_agent: str, referer: str | None,
             try:
                 content_type = response.headers.get("content-type", "").lower()
                 if any(kind in content_type for kind in MANIFEST_TYPES):
-                    observed.append(response.url)
+                    manifest_urls.append(response.url)
             except Exception:
                 pass
 
@@ -174,7 +175,9 @@ def browser_extract(url: str, user_agent: str, referer: str | None,
         finally:
             browser.close()
 
-    return unique_streams(observed, url)
+    # MIME-typed manifests can have extensionless or signed endpoint URLs.
+    valid_manifests = [u for u in manifest_urls if urllib.parse.urlparse(u).scheme in ("http", "https")]
+    return sorted(set(unique_streams(observed, url) + valid_manifests), key=rank_url)
 
 
 def resolve_channel(channel: dict, use_browser: bool = True) -> dict:
