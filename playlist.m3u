@@ -2,8 +2,8 @@
 #EXTINF:-1 group-title="Demo",Demo Stream (Mux test)
 https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
 #EXTINF:-1 group-title="News",Al Mashhad
-https://redirector.gvt1.com/api/manifest/hls_variant/requiressl/yes/source/dclk_video_ads/id/37870df1947c5ab1/itag/0/playlist_type/DVR/xpc/EgVovf3BOg%3D%3D/acao/yes/ctier/L/hfr/all/keepalive/yes/ip/0.0.0.0/ipbits/0/expire/1797471067/sparams/ip,ipbits,expire,requiressl,source,id,itag,playlist_type,xpc,acao,ctier,hfr/signature/733F21F769A1D0CB87FC979B34DB5A7AB3767B8B.0CE5F8D4294505BFB79D7DBD3B26FE68501E0B23/key/ck2/cpn/9UmsboIr1707swwM/file/index.m3u8
+https://fastly.live.brightcove.com/6385343550112/ap-south-1/6313884884001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiaWR2d3RnLmVncmVzcy5qYXYzemwiLCJhY2NvdW50X2lkIjoiNjMxMzg4NDg4NDAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MzEzODg0ODg0MDAxIl0sImp0aSI6IjYzODUzNDM1NTAxMTIifQ.OXCUOblTM-ZkjiyDxPav01or3H6GE5cbGOp1qXlLERk/chunklist-dvr__audio0.m3u8
 #EXTINF:-1 group-title="ALFAJER",Fajer 1 HD2
-https://live.alfajertv.com/hls/ftv1_720p/index.m3u8?md5=_UeGdOpeDFMGHXrnHuamLw&expires=1797395481
+https://live.alfajertv.com/hls/ftv1_720p/index.m3u8?md5=rhoAY5BeNUvQxOOB7qg34g&expires=1797436286
 #EXTINF:-1 group-title="beIN SPORTS",BN 1
-https://cdnlivetv.tv/secure/api/v1/6add40b02d4a99e07363df15/playlist.m3u8?token=NmFkZDQwYjAyZDRhOTllMDczNjNkZjE1OjE3OTczOTkxMDMzOTM6Y2RubGl2ZXR2LnR2OjY1YzM4M2IzY2U0OTEwNDEuNzIwNTg0NmQ2NWFlOWY1NzRhODljYjhkOGYxYjBkMGQyYzE0MWYyMWZjMmY2YjVjMTNhOWJkNDQ3ODAzZjkwYg
+https://cdnlivetv.tv/secure/api/v1/6add40b02d4a99e07363df15/playlist.m3u8?token=NmFkZDQwYjAyZDRhOTllMDczNjNkZjE1OjE3OTc0Mzk5MDcxNDA6Y2RubGl2ZXR2LnR2OjA4MmUzZjczMzNkNjYyYzkuM2Y2MjcxNWEyMmIyNTViYTg0M2Q2Njk5ZmNkNGU0M2IyY2FiMjg3OWIxOGM1OTZmYzIxNTI0YjAwZjkzYmMzYg
